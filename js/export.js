@@ -123,7 +123,7 @@
 
     const L = [];
     L.push(`# ${course}`);
-    L.push(`# Session ${demo.session}: ${demo.title}`);
+    L.push(`# Session ${demo.session}: ${demo.title}${demo.progName ? ' - ' + demo.progName : ''}`);
     L.push('# Exported from the Robotics with mBot2 class demo.');
     L.push('# How to use: mBlock 5 > connect mBot2 > Upload mode > Python tab > paste > Upload.');
     L.push('');
@@ -182,7 +182,7 @@
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
 
-  const fileBase = (demo) => `session${String(demo.session).padStart(2, '0')}_${demo.id}`;
+  const fileBase = (demo) => `session${String(demo.session).padStart(2, '0')}_${demo.id}${demo.prog ? '_' + demo.prog : ''}`;
 
   function exportPython(demo, course) {
     download(fileBase(demo) + '.py', new Blob([toPython(demo, course)], { type: 'text/x-python' }));
@@ -208,7 +208,7 @@
     probe.style.cssText = 'position:absolute;left:-10000px;top:0;';
     const sheetEl = document.createElement('div');
     sheetEl.className = 'print-sheet';
-    sheetEl.innerHTML = `<div class="ps-course">${course}</div><div class="ps-title">Session ${demo.session} · ${demo.title}</div>`;
+    sheetEl.innerHTML = `<div class="ps-course">${course}</div><div class="ps-title">Session ${demo.session} · ${demo.title}${demo.progName ? ' · ' + demo.progName : ''}</div>`;
     sheetEl.appendChild(clone);
     probe.appendChild(sheetEl);
     document.body.appendChild(probe);

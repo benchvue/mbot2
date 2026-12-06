@@ -77,6 +77,8 @@
         </div>
       </div>
 
+      <div class="prog-tabs" id="progTabs" role="tablist" aria-label="Programs in this session" hidden></div>
+
       <div class="ws-wrap">
         <div class="workspace" id="workspace">
           <div id="blocks" class="blocks"></div>
@@ -96,6 +98,10 @@
         <div class="readouts" id="readouts"></div>
       </div>
       <div class="build-panel" id="buildPanel">
+        <div class="bsections" role="tablist" aria-label="Build Day sections">
+          <button class="bsec" data-sec="build" role="tab">1. Build mBot2</button>
+          <button class="bsec" data-sec="mac" role="tab">2. Install mBlock (Mac)</button>
+        </div>
         <div class="bg-top">
           <div class="bg-progress"><i id="buildProgress"></i></div>
           <span id="buildCount"></span>
@@ -146,6 +152,12 @@
         </button>
 
         <div id="turnToast" class="turn-toast" role="status" aria-live="polite"></div>
+
+        <div class="nudge" id="nudge" hidden>
+          <button id="nudgeL" class="vbtn" title="Slide the robot 1 cm to its left (← key)">◀ Slide left</button>
+          <span>Move the robot by hand</span>
+          <button id="nudgeR" class="vbtn" title="Slide the robot 1 cm to its right (→ key)">Slide right ▶</button>
+        </div>
 
         <div id="camInset" class="cam-inset" hidden>
           <div class="inset-label">What AI Camera 2.0 sees</div>

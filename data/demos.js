@@ -299,7 +299,8 @@ window.MBOT_DATA = {
    "concepts": [
     "Line sensor",
     "Nested if",
-    "Steering"
+    "Steering",
+    "Variables"
    ],
    "challenge": "Make it faster! How high can the RPM go before the robot loses the line?",
    "scripts": [
@@ -334,14 +335,11 @@ window.MBOT_DATA = {
         },
         "body": [
          {
-          "op": "move",
-          "cat": "chassis",
-          "text": "encoder motor EM1 ↺ rotates at (35) RPM, encoder motor EM2 ↺ rotates at (-35) RPM",
+          "op": "display",
+          "cat": "cp_display",
+          "text": "show label [1] (11  CENTER) at [center of screen] by [middle] pixel",
           "args": {
-           "l": 35,
-           "r": 35,
-           "em1": 35,
-           "em2": -35
+           "text": "11  CENTER"
           }
          }
         ],
@@ -362,14 +360,11 @@ window.MBOT_DATA = {
           },
           "body": [
            {
-            "op": "move",
-            "cat": "chassis",
-            "text": "encoder motor EM1 ↺ rotates at (10) RPM, encoder motor EM2 ↺ rotates at (-35) RPM",
+            "op": "display",
+            "cat": "cp_display",
+            "text": "show label [1] (10  <- LEFT) at [center of screen] by [middle] pixel",
             "args": {
-             "l": 10,
-             "r": 35,
-             "em1": 10,
-             "em2": -35
+             "text": "10  <- LEFT"
             }
            }
           ],
@@ -390,14 +385,21 @@ window.MBOT_DATA = {
             },
             "body": [
              {
-              "op": "move",
-              "cat": "chassis",
-              "text": "encoder motor EM1 ↺ rotates at (35) RPM, encoder motor EM2 ↺ rotates at (-10) RPM",
+              "op": "display",
+              "cat": "cp_display",
+              "text": "show label [1] (01  RIGHT ->) at [center of screen] by [middle] pixel",
               "args": {
-               "l": 35,
-               "r": 10,
-               "em1": 35,
-               "em2": -10
+               "text": "01  RIGHT ->"
+              }
+             }
+            ],
+            "else": [
+             {
+              "op": "display",
+              "cat": "cp_display",
+              "text": "show label [1] (00  LOST) at [center of screen] by [middle] pixel",
+              "args": {
+               "text": "00  LOST"
               }
              }
             ]
@@ -409,6 +411,294 @@ window.MBOT_DATA = {
       ]
      }
     ]
+   ],
+   "programs": [
+    {
+     "key": "see",
+     "name": "1. See the line",
+     "summary": "No motors yet! Press Run, then slide the robot left and right (◀ ▶ buttons or arrow keys). The CyberPi screen shows what the two middle sensors see: 11, 10, 01 or 00.",
+     "challenge": "Find all four states. For 10, which way should the robot turn? For 01? What should it do for 00?",
+     "nudge": true,
+     "scripts": [
+      [
+       {
+        "op": "when_start",
+        "cat": "events",
+        "text": "when button [A] pressed",
+        "args": {
+         "button": "a"
+        }
+       },
+       {
+        "op": "forever",
+        "cat": "control",
+        "text": "forever",
+        "args": {},
+        "body": [
+         {
+          "op": "if",
+          "cat": "control",
+          "text": "if %c then",
+          "args": {},
+          "cond": {
+           "op": "line",
+           "cat": "mbuild",
+           "text": "quad rgb sensor [1] L1, R1's [line] in status [(3) 11] ?",
+           "args": {
+            "pattern": "11",
+            "status": 3
+           }
+          },
+          "body": [
+           {
+            "op": "display",
+            "cat": "cp_display",
+            "text": "show label [1] (11  CENTER) at [center of screen] by [middle] pixel",
+            "args": {
+             "text": "11  CENTER"
+            }
+           }
+          ],
+          "else": [
+           {
+            "op": "if",
+            "cat": "control",
+            "text": "if %c then",
+            "args": {},
+            "cond": {
+             "op": "line",
+             "cat": "mbuild",
+             "text": "quad rgb sensor [1] L1, R1's [line] in status [(2) 10] ?",
+             "args": {
+              "pattern": "10",
+              "status": 2
+             }
+            },
+            "body": [
+             {
+              "op": "display",
+              "cat": "cp_display",
+              "text": "show label [1] (10  <- LEFT) at [center of screen] by [middle] pixel",
+              "args": {
+               "text": "10  <- LEFT"
+              }
+             }
+            ],
+            "else": [
+             {
+              "op": "if",
+              "cat": "control",
+              "text": "if %c then",
+              "args": {},
+              "cond": {
+               "op": "line",
+               "cat": "mbuild",
+               "text": "quad rgb sensor [1] L1, R1's [line] in status [(1) 01] ?",
+               "args": {
+                "pattern": "01",
+                "status": 1
+               }
+              },
+              "body": [
+               {
+                "op": "display",
+                "cat": "cp_display",
+                "text": "show label [1] (01  RIGHT ->) at [center of screen] by [middle] pixel",
+                "args": {
+                 "text": "01  RIGHT ->"
+                }
+               }
+              ],
+              "else": [
+               {
+                "op": "display",
+                "cat": "cp_display",
+                "text": "show label [1] (00  LOST) at [center of screen] by [middle] pixel",
+                "args": {
+                 "text": "00  LOST"
+                }
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "key": "follow",
+     "name": "2. Follow the line",
+     "summary": "Each state becomes a steering rule. The variable last remembers where the line was, so when the line is lost (00) the robot spins back toward it.",
+     "challenge": "Make it faster! How high can the RPM go before the robot loses the line?",
+     "scripts": [
+      [
+       {
+        "op": "when_start",
+        "cat": "events",
+        "text": "when button [A] pressed",
+        "args": {
+         "button": "a"
+        }
+       },
+       {
+        "op": "set_var",
+        "cat": "variables",
+        "text": "set [last] to (0)",
+        "args": {
+         "name": "last",
+         "value": 0
+        }
+       },
+       {
+        "op": "forever",
+        "cat": "control",
+        "text": "forever",
+        "args": {},
+        "body": [
+         {
+          "op": "if",
+          "cat": "control",
+          "text": "if %c then",
+          "args": {},
+          "cond": {
+           "op": "line",
+           "cat": "mbuild",
+           "text": "quad rgb sensor [1] L1, R1's [line] in status [(3) 11] ?",
+           "args": {
+            "pattern": "11",
+            "status": 3
+           }
+          },
+          "body": [
+           {
+            "op": "move",
+            "cat": "chassis",
+            "text": "encoder motor EM1 ↺ rotates at (18) RPM, encoder motor EM2 ↺ rotates at (-18) RPM",
+            "args": {
+             "l": 18,
+             "r": 18,
+             "em1": 18,
+             "em2": -18
+            }
+           }
+          ],
+          "else": [
+           {
+            "op": "if",
+            "cat": "control",
+            "text": "if %c then",
+            "args": {},
+            "cond": {
+             "op": "line",
+             "cat": "mbuild",
+             "text": "quad rgb sensor [1] L1, R1's [line] in status [(2) 10] ?",
+             "args": {
+              "pattern": "10",
+              "status": 2
+             }
+            },
+            "body": [
+             {
+              "op": "move",
+              "cat": "chassis",
+              "text": "encoder motor EM1 ↺ rotates at (10) RPM, encoder motor EM2 ↺ rotates at (-18) RPM",
+              "args": {
+               "l": 10,
+               "r": 18,
+               "em1": 10,
+               "em2": -18
+              }
+             },
+             {
+              "op": "set_var",
+              "cat": "variables",
+              "text": "set [last] to (-10)",
+              "args": {
+               "name": "last",
+               "value": -10
+              }
+             }
+            ],
+            "else": [
+             {
+              "op": "if",
+              "cat": "control",
+              "text": "if %c then",
+              "args": {},
+              "cond": {
+               "op": "line",
+               "cat": "mbuild",
+               "text": "quad rgb sensor [1] L1, R1's [line] in status [(1) 01] ?",
+               "args": {
+                "pattern": "01",
+                "status": 1
+               }
+              },
+              "body": [
+               {
+                "op": "move",
+                "cat": "chassis",
+                "text": "encoder motor EM1 ↺ rotates at (18) RPM, encoder motor EM2 ↺ rotates at (-10) RPM",
+                "args": {
+                 "l": 18,
+                 "r": 10,
+                 "em1": 18,
+                 "em2": -10
+                }
+               },
+               {
+                "op": "set_var",
+                "cat": "variables",
+                "text": "set [last] to (10)",
+                "args": {
+                 "name": "last",
+                 "value": 10
+                }
+               }
+              ],
+              "else": [
+               {
+                "op": "move",
+                "cat": "chassis",
+                "text": "encoder motor EM1 ↺ rotates at {variables|last} RPM, encoder motor EM2 ↺ rotates at {variables|last} RPM",
+                "args": {
+                 "l": {
+                  "k": "var",
+                  "n": "last"
+                 },
+                 "r": {
+                  "k": "sub",
+                  "a": 0,
+                  "b": {
+                   "k": "var",
+                   "n": "last"
+                  }
+                 },
+                 "em1": {
+                  "k": "var",
+                  "n": "last"
+                 },
+                 "em2": {
+                  "k": "var",
+                  "n": "last"
+                 }
+                }
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     ]
+    }
    ]
   },
   {
@@ -1905,6 +2195,109 @@ window.MBOT_DATA = {
   ],
   "completed": "4412039642903",
   "camera_guide": "https://support.makeblock.com/hc/en-us/articles/35026070429463-Assemble-AI-Camera-2-0-to-mBot2",
+  "mac_source": "https://mblock.cc/pages/downloads",
+  "mac_install": [
+   {
+    "tab": "Download",
+    "title": "Download mBlock 5.6.0",
+    "text": [
+     "Go to <a href='https://mblock.cc/pages/downloads' target='_blank' rel='noopener'>mblock.cc/pages/downloads</a> and find <b>mBlock PC version (V5.6.0)</b>.",
+     "Mac with an <b>Apple chip</b> (M1, M2, M3, M4...): click <b>Download For Apple M1/M2 Chips</b>.",
+     "Mac with an <b>Intel</b> chip: click <b>Download for Mac</b>.",
+     "Not sure? Apple menu &gt; <b>About This Mac</b> &gt; look at <b>Chip</b> or <b>Processor</b>."
+    ],
+    "imgs": [
+     "01-download-page.png"
+    ]
+   },
+   {
+    "tab": "Open file",
+    "title": "Open the downloaded file",
+    "text": [
+     "Open <b>V5.6.0.dmg</b> from the <b>Downloads</b> folder in the Dock."
+    ],
+    "imgs": [
+     "02-dmg-downloaded.png"
+    ]
+   },
+   {
+    "tab": "Install",
+    "title": "Drag mBlock into Applications",
+    "text": [
+     "<b>Drag the mBlock icon onto the Applications folder.</b>",
+     "Wait until copying finishes, then close the window."
+    ],
+    "imgs": [
+     "03-drag-to-applications.png"
+    ]
+   },
+   {
+    "tab": "Open mBlock",
+    "title": "Open mBlock",
+    "text": [
+     "Open <b>Launchpad</b> (or the Applications folder) and click <b>mBlock</b>.",
+     "If the Mac says mBlock was downloaded from the internet, click <b>Open</b>."
+    ],
+    "imgs": [
+     "04-launchpad.png"
+    ]
+   },
+   {
+    "tab": "Add mBot2",
+    "title": "Add mBot2",
+    "text": [
+     "In the <b>Devices</b> panel at the bottom left, click <b>Add</b>.",
+     "Select <b>mBot2</b> and click <b>OK</b>."
+    ],
+    "imgs": [
+     "05-devices-add.png",
+     "06-device-library-mbot2.png"
+    ]
+   },
+   {
+    "tab": "Connect",
+    "title": "Connect mBot2 with USB",
+    "text": [
+     "Plug mBot2 (CyberPi) into the Mac with the USB-C cable and <b>turn the robot on</b>.",
+     "Click <b>Connect</b>, choose the port that looks like <b>/dev/tty.usbserial-...</b>, then click <b>Connect</b>.",
+     "You will see <b>Connected!</b>"
+    ],
+    "note": "No port in the list? Turn the robot on, try another cable (some cables only charge), or tick Show all connectable devices.",
+    "imgs": [
+     "07-usb-connect.png",
+     "08-connected.png"
+    ]
+   },
+   {
+    "tab": "Extensions",
+    "title": "Add the extensions",
+    "text": [
+     "Click <b>+ extension</b> at the bottom of the block categories.",
+     "Click <b>+ Add</b> on <b>mBot2 shield</b>, <b>Ultrasonic Sensor 2</b> and <b>Quad RGB Sensor</b>.",
+     "New categories appear: Ultrasonic Sensor 2, mBot2 Chassis, mBot2 Extension Port, Quad RGB Sensor.",
+     "The AI Camera 2.0 extension is added later, in Session 7."
+    ],
+    "imgs": [
+     "09-extension-button.png",
+     "10-add-extensions.png",
+     "11-block-categories.png"
+    ]
+   },
+   {
+    "tab": "Test",
+    "title": "Upload your first program",
+    "text": [
+     "Under <b>Mode Switch</b>, choose <b>Upload</b>.",
+     "Build: <b>when button A pressed</b> &rarr; <b>play hi</b>.",
+     "Click <b>Upload Code</b> and wait for <b>The code has been uploaded.</b>",
+     "Press <b>button A</b> on CyberPi. Your robot says <b>hi</b>!"
+    ],
+    "imgs": [
+     "12-upload-mode.png",
+     "13-code-uploaded.png"
+    ]
+   }
+  ],
   "camera_steps": [
    {
     "title": "Attach the block adapter",

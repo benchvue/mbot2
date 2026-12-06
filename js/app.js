@@ -107,9 +107,55 @@
     challenge: 'Use at least one sensor and one AI Camera 2.0 skill. Show your robot and explain its blocks.',
   };
 
-  function selectDemo(id) {
+  /* ---------- programs inside one session (tabs above the blocks) ---------- */
+  function renderProgTabs() {
+    const box = $('progTabs');
+    box.innerHTML = '';
+    box.hidden = !demo.programs;
+    if (!demo.programs) return;
+    demo.programs.forEach((p, i) => {
+      const t = document.createElement('button');
+      t.className = 'ptab';
+      t.setAttribute('role', 'tab');
+      t.textContent = p.name;
+      t.onclick = () => selectProgram(i);
+      box.appendChild(t);
+    });
+  }
+
+  function selectProgram(i) {
+    resetRun();
+    const p = demo.programs[i];
+    demo.scripts = p.scripts;
+    demo.prog = p.key;
+    demo.progName = p.name;
+    [...$('progTabs').children].forEach((t, j) => t.setAttribute('aria-selected', j === i));
+    els.summary.textContent = p.summary || demo.summary;
+    els.summary.title = els.summary.textContent;
+    els.challenge.textContent = p.challenge || demo.challenge;
+    $('challenge').title = els.challenge.textContent;
+    $('nudge').hidden = !p.nudge;
+    view.render(demo);
+    buildReadouts();
+    setState('idle');
+    hideToast();
+    history.replaceState(null, '', '#' + demo.id + (i ? '/' + p.key : ''));
+  }
+
+  /* slide the robot sideways, like moving it by hand over the line */
+  function nudge(cm) {
+    if ($('nudge').hidden) return;
+    const r = core.robot, rv = S.rightv(r.h);
+    r.x += rv.x * cm;
+    r.z += rv.z * cm;
+  }
+  $('nudgeL').onclick = () => nudge(-1);
+  $('nudgeR').onclick = () => nudge(1);
+
+  function selectDemo(id, progKey) {
     resetRun();
     demo = id === 'build' ? BUILD_DEMO : id === 'project' ? PROJECT_DEMO : demos.find((d) => d.id === id);
+    $('nudge').hidden = true;
     const isBuild = id === 'build';
     document.body.classList.toggle('build-mode', isBuild || id === 'project');
     document.body.classList.toggle('project-mode', id === 'project');
@@ -138,6 +184,12 @@
     demo.concepts.forEach((c) => {
       const s = document.createElement('span'); s.textContent = c; els.concepts.appendChild(s);
     });
+    renderProgTabs();
+    if (demo.programs) {
+      const k = demo.programs.findIndex((p) => p.key === progKey);
+      selectProgram(k < 0 ? 0 : k);
+      return;
+    }
     buildReadouts();
     setState('idle');
     hideToast();
@@ -424,6 +476,10 @@
     if (e.target.tagName === 'SELECT') return;
     if (e.code === 'Space') { e.preventDefault(); state === 'running' ? pause() : play(); }
     if (e.code === 'Escape') { stop(); closeMenu(); }
+    if ((e.code === 'ArrowLeft' || e.code === 'ArrowRight') && !$('nudge').hidden && e.target !== splitter) {
+      e.preventDefault();
+      nudge(e.code === 'ArrowLeft' ? -1 : 1);
+    }
   });
 
   /* ---------- Session 12: Project Day idea diagram ---------- */
@@ -585,18 +641,22 @@
     let done = {};
     try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { done = {}; }
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) { /* ignore */ } };
-    const pages = [{ key: 'parts', label: 'Parts list' }, { key: 'ruler', label: 'Screw ruler' }]
+    const buildPages = [{ key: 'parts', label: 'Parts list' }, { key: 'ruler', label: 'Screw ruler' }]
       .concat(g.steps.map((img, i) => ({ key: 'step' + (i + 1), label: 'Step ' + (i + 1), img })))
       .concat([{ key: 'done', label: 'mBot2 done', img: g.completed }])
       .concat((g.camera_steps || []).map((c, i) => ({ key: 'cam' + (i + 1), label: 'Camera ' + (i + 1), cam: c, n: i + 1 })));
+    const macSteps = g.mac_install || [];
+    const macPages = macSteps.map((m, i) => ({ key: 'mac' + (i + 1), label: `${i + 1}. ${m.tab}`, mac: m, n: i + 1 }));
     const nCam = (g.camera_steps || []).length;
-    const stepKeys = pages.filter((p) => /^(step|cam)\d+$/.test(p.key)).map((p) => p.key);
+    let sec = 'build', pages = buildPages, stepKeys = [];
     let cur = 0;
 
     function progress() {
       const n = stepKeys.filter((k) => done[k]).length;
       $('buildProgress').style.width = (n / stepKeys.length) * 100 + '%';
-      $('buildCount').textContent = `${n} / ${stepKeys.length} steps done (mBot2 ${g.steps.length} + camera ${nCam})`;
+      $('buildCount').textContent = sec === 'mac'
+        ? `${n} / ${stepKeys.length} steps done (Install mBlock for Mac)`
+        : `${n} / ${stepKeys.length} steps done (mBot2 ${g.steps.length} + camera ${nCam})`;
       [...tabs.children].forEach((t, i) => t.classList.toggle('done', !!done[pages[i].key]));
     }
 
@@ -605,7 +665,18 @@
       const pg = pages[i];
       [...tabs.children].forEach((t, j) => t.setAttribute('aria-selected', j === i));
       tabs.children[i].scrollIntoView({ block: 'nearest', inline: 'nearest' });
-      if (pg.cam) {
+      if (pg.mac) {
+        const m = pg.mac;
+        body.innerHTML = `
+          <div class="bg-step-head"><h3><span class="mac-tag">Mac</span> Step ${pg.n} of ${macSteps.length}: ${m.title}</h3>
+            <label class="bg-check"><input type="checkbox" ${done[pg.key] ? 'checked' : ''}> I finished this step</label></div>
+          <ol class="mac-text">${m.text.map((t) => `<li>${t}</li>`).join('')}</ol>
+          ${m.note ? `<p class="cam-note">${m.note}</p>` : ''}
+          <div class="mac-imgs">${m.imgs.map((im) => `<div class="bg-img"><img src="images/mac/${im}" alt="${m.title}"></div>`).join('')}</div>
+          ${pg.n === macSteps.length ? '<p class="bg-lead"><b>mBlock is ready!</b> See you in Session 2.</p>' : ''}`;
+        const cb = body.querySelector('input');
+        cb.onchange = () => { done[pg.key] = cb.checked; save(); progress(); if (cb.checked && i < pages.length - 1) setTimeout(() => show(i + 1), 350); };
+      } else if (pg.cam) {
         const c = pg.cam;
         body.innerHTML = `
           <div class="bg-step-head"><h3><span class="cam-tag">AI Camera 2.0</span> Step ${pg.n} of ${nCam}: ${c.title}</h3>
@@ -654,19 +725,34 @@
       progress();
     }
 
-    tabs.innerHTML = '';
-    pages.forEach((pg, i) => {
-      const t = document.createElement('button');
-      t.className = 'btab'; t.textContent = pg.label; t.setAttribute('role', 'tab');
-      if (pg.cam) t.dataset.cam = '1';
-      t.onclick = () => show(i);
-      tabs.appendChild(t);
-    });
+    // two sections: 1. Build mBot2 (+ camera)  |  2. Install mBlock (Mac)
+    function setSection(s) {
+      sec = s === 'mac' && macPages.length ? 'mac' : 'build';
+      pages = sec === 'mac' ? macPages : buildPages;
+      stepKeys = pages.filter((p) => /^(step|cam|mac)\d+$/.test(p.key)).map((p) => p.key);
+      document.querySelectorAll('.bsec').forEach((b) => b.setAttribute('aria-selected', b.dataset.sec === sec));
+      tabs.innerHTML = '';
+      pages.forEach((pg, i) => {
+        const t = document.createElement('button');
+        t.className = 'btab'; t.textContent = pg.label; t.setAttribute('role', 'tab');
+        if (pg.cam) t.dataset.cam = '1';
+        t.onclick = () => show(i);
+        tabs.appendChild(t);
+      });
+      if (sec === 'mac') {
+        $('buildSource').href = g.mac_source;
+        $('buildSource').textContent = 'Download: mblock.cc/pages/downloads';
+      } else {
+        $('buildSource').href = g.source;
+        $('buildSource').textContent = 'Pictures: Makeblock official guides (mBot2 and AI Camera 2.0)';
+      }
+      try { localStorage.setItem('mbot2-build-section', sec); } catch (e) { /* ignore */ }
+      show(0);
+    }
+    document.querySelectorAll('.bsec').forEach((b) => { b.onclick = () => setSection(b.dataset.sec); });
     $('buildPrev').onclick = () => show(Math.max(0, cur - 1));
     $('buildNext').onclick = () => show(Math.min(pages.length - 1, cur + 1));
-    $('buildSource').href = g.source;
-    $('buildSource').textContent = 'Pictures: Makeblock official guides (mBot2 and AI Camera 2.0)';
-    show(0);
+    setSection((() => { try { return localStorage.getItem('mbot2-build-section') || 'build'; } catch (e) { return 'build'; } })());
   }
 
   /* ---------- start ---------- */
@@ -726,9 +812,9 @@
       $('railPrev').onclick = () => stepSess(-1);
       $('railNext').onclick = () => stepSess(1);
       buildGuide(data.build);
-      const want = location.hash.slice(1);
+      const [want, wantProg] = location.hash.slice(1).split('/');
       projectPage(data.skills, data.ideas);
-      selectDemo(want === 'build' || want === 'project' || demos.some((d) => d.id === want) ? want : demos[0].id);
+      selectDemo(want === 'build' || want === 'project' || demos.some((d) => d.id === want) ? want : demos[0].id, wantProg);
       requestAnimationFrame(frame);
     })
     .catch((err) => {

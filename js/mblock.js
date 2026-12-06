@@ -346,7 +346,7 @@
     const blob = zip(files);
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `session${String(demo.session).padStart(2, '0')}_${demo.id}.mblock`;
+    a.download = `session${String(demo.session).padStart(2, '0')}_${demo.id}${demo.prog ? '_' + demo.prog : ''}.mblock`;
     document.body.appendChild(a);
     a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);

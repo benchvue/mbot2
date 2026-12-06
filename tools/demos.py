@@ -175,6 +175,15 @@ def wheels(left, right):
                l=left, r=right, em1=left, em2=-right)
 
 
+def wheels_var(name):
+    """Both encoder motors get the same variable. Same RPM on EM1 and EM2 = spin in place
+    (EM2 is mirrored), so +value spins right and -value spins left."""
+    v = var(name)
+    return blk("move", "chassis",
+               f"encoder motor EM1 ↺ rotates at {label(v)} RPM, encoder motor EM2 ↺ rotates at {label(v)} RPM",
+               l=v, r={"k": "sub", "a": 0, "b": v}, em1=v, em2=v)
+
+
 def stop():
     return blk("stop_move", "chassis", "stop encoder motor [all]")
 
@@ -282,22 +291,52 @@ S4 = {
     ]],
 }
 
+# Session 5 has two programs (tabs above the blocks): first SEE the sensor, then FOLLOW the line.
+LINE_SEE = [
+    hat(),
+    forever(
+        elif_chain(
+            (line_is("11"), [show("11  CENTER")]),
+            (line_is("10"), [show("10  <- LEFT")]),
+            (line_is("01"), [show("01  RIGHT ->")]),
+            otherwise=[show("00  LOST")],
+        ),
+    ),
+]
+
+LINE_FOLLOW = [
+    hat(),
+    set_var("last", 0),
+    forever(
+        elif_chain(
+            (line_is("11"), [wheels(18, 18)]),
+            (line_is("10"), [wheels(10, 18), set_var("last", -10)]),
+            (line_is("01"), [wheels(18, 10), set_var("last", 10)]),
+            otherwise=[wheels_var("last")],
+        ),
+    ),
+]
+
 S5 = {
     "session": 5, "id": "line", "title": "Line Follower",
     "world": "line", "camera": False, "level": 2,
     "summary": "Two light sensors watch the black line. The robot steers to keep the line between them.",
-    "concepts": ["Line sensor", "Nested if", "Steering"],
+    "concepts": ["Line sensor", "Nested if", "Steering", "Variables"],
     "challenge": "Make it faster! How high can the RPM go before the robot loses the line?",
-    "scripts": [[
-        hat(),
-        forever(
-            elif_chain(
-                (line_is("11"), [wheels(35, 35)]),
-                (line_is("10"), [wheels(10, 35)]),
-                (line_is("01"), [wheels(35, 10)]),
-            ),
-        ),
-    ]],
+    "scripts": [LINE_SEE],
+    "programs": [
+        {"key": "see", "name": "1. See the line",
+         "summary": "No motors yet! Press Run, then slide the robot left and right (◀ ▶ buttons or arrow keys). "
+                    "The CyberPi screen shows what the two middle sensors see: 11, 10, 01 or 00.",
+         "challenge": "Find all four states. For 10, which way should the robot turn? For 01? What should it do for 00?",
+         "nudge": True,
+         "scripts": [LINE_SEE]},
+        {"key": "follow", "name": "2. Follow the line",
+         "summary": "Each state becomes a steering rule. The variable last remembers where the line was, "
+                    "so when the line is lost (00) the robot spins back toward it.",
+         "challenge": "Make it faster! How high can the RPM go before the robot loses the line?",
+         "scripts": [LINE_FOLLOW]},
+    ],
 }
 
 S6 = {
@@ -459,6 +498,47 @@ BUILD_GUIDE = {
     "completed": "4412039642903",
     "camera_guide": "https://support.makeblock.com/hc/en-us/articles/35026070429463-Assemble-AI-Camera-2-0-to-mBot2",
     # AI Camera 2.0 assembly (official Makeblock guide, 6 steps)
+    # Section 2: install mBlock 5 on a Mac (screenshots in images/mac/)
+    "mac_source": "https://mblock.cc/pages/downloads",
+    "mac_install": [
+        {"tab": "Download", "title": "Download mBlock 5.6.0",
+         "text": ["Go to <a href='https://mblock.cc/pages/downloads' target='_blank' rel='noopener'>mblock.cc/pages/downloads</a> and find <b>mBlock PC version (V5.6.0)</b>.",
+                  "Mac with an <b>Apple chip</b> (M1, M2, M3, M4...): click <b>Download For Apple M1/M2 Chips</b>.",
+                  "Mac with an <b>Intel</b> chip: click <b>Download for Mac</b>.",
+                  "Not sure? Apple menu &gt; <b>About This Mac</b> &gt; look at <b>Chip</b> or <b>Processor</b>."],
+         "imgs": ["01-download-page.png"]},
+        {"tab": "Open file", "title": "Open the downloaded file",
+         "text": ["Open <b>V5.6.0.dmg</b> from the <b>Downloads</b> folder in the Dock."],
+         "imgs": ["02-dmg-downloaded.png"]},
+        {"tab": "Install", "title": "Drag mBlock into Applications",
+         "text": ["<b>Drag the mBlock icon onto the Applications folder.</b>", "Wait until copying finishes, then close the window."],
+         "imgs": ["03-drag-to-applications.png"]},
+        {"tab": "Open mBlock", "title": "Open mBlock",
+         "text": ["Open <b>Launchpad</b> (or the Applications folder) and click <b>mBlock</b>.",
+                  "If the Mac says mBlock was downloaded from the internet, click <b>Open</b>."],
+         "imgs": ["04-launchpad.png"]},
+        {"tab": "Add mBot2", "title": "Add mBot2",
+         "text": ["In the <b>Devices</b> panel at the bottom left, click <b>Add</b>.", "Select <b>mBot2</b> and click <b>OK</b>."],
+         "imgs": ["05-devices-add.png", "06-device-library-mbot2.png"]},
+        {"tab": "Connect", "title": "Connect mBot2 with USB",
+         "text": ["Plug mBot2 (CyberPi) into the Mac with the USB-C cable and <b>turn the robot on</b>.",
+                  "Click <b>Connect</b>, choose the port that looks like <b>/dev/tty.usbserial-...</b>, then click <b>Connect</b>.",
+                  "You will see <b>Connected!</b>"],
+         "note": "No port in the list? Turn the robot on, try another cable (some cables only charge), or tick Show all connectable devices.",
+         "imgs": ["07-usb-connect.png", "08-connected.png"]},
+        {"tab": "Extensions", "title": "Add the extensions",
+         "text": ["Click <b>+ extension</b> at the bottom of the block categories.",
+                  "Click <b>+ Add</b> on <b>mBot2 shield</b>, <b>Ultrasonic Sensor 2</b> and <b>Quad RGB Sensor</b>.",
+                  "New categories appear: Ultrasonic Sensor 2, mBot2 Chassis, mBot2 Extension Port, Quad RGB Sensor.",
+                  "The AI Camera 2.0 extension is added later, in Session 7."],
+         "imgs": ["09-extension-button.png", "10-add-extensions.png", "11-block-categories.png"]},
+        {"tab": "Test", "title": "Upload your first program",
+         "text": ["Under <b>Mode Switch</b>, choose <b>Upload</b>.",
+                  "Build: <b>when button A pressed</b> &rarr; <b>play hi</b>.",
+                  "Click <b>Upload Code</b> and wait for <b>The code has been uploaded.</b>",
+                  "Press <b>button A</b> on CyberPi. Your robot says <b>hi</b>!"],
+         "imgs": ["12-upload-mode.png", "13-code-uploaded.png"]},
+    ],
     "camera_steps": [
         {"title": "Attach the block adapter", "imgs": ["35026099842967", "35026099843351"]},
         {"title": "Install the bracket", "imgs": ["35026099843735", "35026099844503"]},
