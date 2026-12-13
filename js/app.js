@@ -107,6 +107,13 @@
     challenge: 'Use at least one sensor and one AI Camera 2.0 skill. Show your robot and explain its blocks.',
   };
 
+  const CARDS_DEMO = {
+    id: 'cards', session: 7, title: 'AI Camera Cards', world: 'stage', camera: false, level: 0, scripts: [],
+    summary: 'Put AI Camera 2.0 on a tripod (no robot needed) and show it a card, or copy the gesture or pose. Can the AI name it?',
+    concepts: ['Object recognition', 'Gesture recognition', 'Posture recognition'],
+    challenge: 'Find a card the AI gets wrong. Change the distance, light or angle until it gets it right.',
+  };
+
   /* ---------- programs inside one session (tabs above the blocks) ---------- */
   function renderProgTabs() {
     const box = $('progTabs');
@@ -154,11 +161,12 @@
 
   function selectDemo(id, progKey) {
     resetRun();
-    demo = id === 'build' ? BUILD_DEMO : id === 'project' ? PROJECT_DEMO : demos.find((d) => d.id === id);
+    demo = id === 'build' ? BUILD_DEMO : id === 'project' ? PROJECT_DEMO : id === 'cards' ? CARDS_DEMO : demos.find((d) => d.id === id);
     $('nudge').hidden = true;
     const isBuild = id === 'build';
-    document.body.classList.toggle('build-mode', isBuild || id === 'project');
+    document.body.classList.toggle('build-mode', isBuild || id === 'project' || id === 'cards');
     document.body.classList.toggle('project-mode', id === 'project');
+    document.body.classList.toggle('cards-mode', id === 'cards');
     scene.turntable = false;
     core.setWorld(demo.world);
     view.render(demo);
@@ -474,6 +482,13 @@
 
   document.addEventListener('keydown', (e) => {
     if (e.target.tagName === 'SELECT') return;
+    if (document.body.classList.contains('cards-mode')) {   // Session 7 card viewer
+      if (e.target.matches('input, textarea')) return;
+      if (e.code === 'ArrowRight' || e.code === 'Space' || e.code === 'PageDown') { e.preventDefault(); cardStep(1); }
+      if (e.code === 'ArrowLeft' || e.code === 'PageUp') { e.preventDefault(); cardStep(-1); }
+      if (e.code === 'KeyF') cardFullscreen();
+      return;
+    }
     if (e.code === 'Space') { e.preventDefault(); state === 'running' ? pause() : play(); }
     if (e.code === 'Escape') { stop(); closeMenu(); }
     if ((e.code === 'ArrowLeft' || e.code === 'ArrowRight') && !$('nudge').hidden && e.target !== splitter) {
@@ -481,6 +496,97 @@
       nudge(e.code === 'ArrowLeft' ? -1 : 1);
     }
   });
+
+  /* ---------- Session 7: AI Camera Cards (one card at a time) ---------- */
+  let cardStep = () => {}, cardFullscreen = () => {};
+  function cardsPage(sets) {
+    if (!sets || !$('cardsPanel')) return;
+    const commons = (f) => 'https://commons.wikimedia.org/wiki/Special:FilePath/' +
+      encodeURIComponent(f).replace(/%2C/g, ',').replace(/%28/g, '(').replace(/%29/g, ')') + '?width=900';
+    const LIST = {
+      objects: sets.objects.map(([w, kind, f]) => ({ word: w, kind, src: commons(f),
+        credit: 'Photo: Wikimedia Commons', link: 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(f) })),
+      gesture: sets.gesture.map(([w, k]) => ({ word: w, kind: 'Gesture', src: `images/cards/gesture/${k}.svg` })),
+      posture: sets.posture.map(([w, k]) => ({ word: w, kind: 'Posture', src: `images/cards/posture/${k}.svg` })),
+      face: (sets.face || []).map(([w, id, who, page]) => ({ word: w, kind: 'Emotion',
+        src: `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=900`,
+        credit: `Photo: ${who} / Pexels (free to use)`, link: page })),
+      ocr: (sets.ocr || []).map(([w, k]) => ({ word: w, kind: 'Word', src: `images/cards/ocr/${k}.svg` })),
+      tag: (sets.tag || []).map(([w, k, kind]) => ({ word: w, kind, src: `images/cards/tag/${k}.svg` })),
+    };
+    const TIP = {
+      objects: 'Hold the card still. It should fill about half of the camera view.',
+      gesture: 'Show the card, or make the same gesture with your hand, 50 cm to 1 m from the camera.',
+      posture: 'Show the card, or copy the pose with your whole body, about 2 m from the camera.',
+      face: 'Show the photo, or copy the emotion with your own face about 50 cm from the camera. Can the AI read it?',
+      tag: 'Switch to Tag mode (Tag icon on the camera, or the Start Tag Recognition block). For AprilTags, measure the black square and set the AprilTag size to it. QR and barcode text shows at the bottom of the camera screen.',
+      ocr: 'Use Character recognition. Hold the word flat and straight, 30–50 cm from the camera. Try writing your own word too!',
+    };
+    let set = 'objects', i = 0;
+    try { set = localStorage.getItem('mbot2-cards-set') || 'objects'; } catch (e) { /* ignore */ }
+    if (!LIST[set]) set = 'objects';
+    // preload so Next is instant
+    Object.values(LIST).flat().forEach((c) => { const im = new Image(); im.src = c.src; });
+
+    const img = $('cvImg'), fail = $('cvFail');
+    img.onerror = () => { fail.hidden = false; img.hidden = true; };
+    img.onload = () => { fail.hidden = true; img.hidden = false; };
+
+    function show(n) {
+      const list = LIST[set];
+      i = Math.max(0, Math.min(list.length - 1, n));
+      const c = list[i];
+      fail.hidden = true; img.hidden = false;
+      img.src = c.src; img.alt = c.word;
+      $('cvWord').textContent = c.word;
+      $('cvKind').textContent = c.kind;
+      $('cvCredit').hidden = !c.credit;
+      $('cvCredit').textContent = c.credit || '';
+      if (c.link) $('cvCredit').href = c.link; else $('cvCredit').removeAttribute('href');
+      $('cvNum').textContent = i + 1;
+      $('cvCount').textContent = `${i + 1} / ${list.length}`;
+      $('cvPrev').disabled = i === 0;
+      $('cvNext').disabled = i === list.length - 1;
+      [...$('cvThumbs').children].forEach((t, j) => t.setAttribute('aria-current', j === i));
+      const cur = $('cvThumbs').children[i];
+      if (cur) cur.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+    function setSet(s) {
+      set = s;
+      try { localStorage.setItem('mbot2-cards-set', s); } catch (e) { /* ignore */ }
+      document.querySelectorAll('.cv-tab').forEach((t) => t.setAttribute('aria-selected', t.dataset.set === s));
+      $('cardsPanel').dataset.set = s;
+      $('cvTip').textContent = TIP[s];
+      $('cvThumbs').innerHTML = LIST[s].map((c, j) =>
+        `<button class="cv-thumb" title="${c.word}"><img src="${c.src}" alt="" loading="lazy"><span>${j + 1}. ${c.word}</span></button>`).join('');
+      [...$('cvThumbs').children].forEach((t, j) => { t.onclick = () => show(j); });
+      show(0);
+    }
+    document.querySelectorAll('.cv-tab').forEach((t) => { t.onclick = () => setSet(t.dataset.set); });
+    $('cvPrev').onclick = () => show(i - 1);
+    $('cvNext').onclick = () => show(i + 1);
+    $('cvHide').onchange = (e) => $('cardsPanel').classList.toggle('cv-hidewords', e.target.checked);
+    cardStep = (d) => show(i + d);
+    cardFullscreen = () => {
+      const el = $('cardsPanel');
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (el.requestFullscreen) el.requestFullscreen();
+      else el.classList.toggle('cv-fs');
+    };
+    $('cvFs').onclick = cardFullscreen;
+    document.addEventListener('fullscreenchange', () => {
+      $('cvFs').textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen';
+    });
+    // swipe on phones and tablets
+    let sx = null;
+    $('cvStage').addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
+    $('cvStage').addEventListener('touchend', (e) => {
+      if (sx === null) return;
+      const dx = e.changedTouches[0].clientX - sx; sx = null;
+      if (Math.abs(dx) > 50) show(i + (dx < 0 ? 1 : -1));
+    });
+    setSet(set);
+  }
 
   /* ---------- Session 12: Project Day idea diagram ---------- */
   function projectPage(skills, ideas) {
@@ -782,7 +888,7 @@
           return;
         }
         const c = it.c;
-        const d = c.demo === 'build' ? BUILD_DEMO : c.demo === 'project' ? PROJECT_DEMO : demos.find((x) => x.id === c.demo);
+        const d = c.demo === 'build' ? BUILD_DEMO : c.demo === 'project' ? PROJECT_DEMO : c.demo === 'cards' ? CARDS_DEMO : demos.find((x) => x.id === c.demo);
         const b = document.createElement('button');
         b.className = 'sess' + (toDate(c.date) < today ? ' past' : '') + (c === next ? ' next' : '');
         b.title = `Session ${c.n}: ${c.title} — ${c.desc} — ${fmt(c.date, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}`;
@@ -814,7 +920,8 @@
       buildGuide(data.build);
       const [want, wantProg] = location.hash.slice(1).split('/');
       projectPage(data.skills, data.ideas);
-      selectDemo(want === 'build' || want === 'project' || demos.some((d) => d.id === want) ? want : demos[0].id, wantProg);
+      cardsPage(data.cards);
+      selectDemo(['build', 'project', 'cards'].includes(want) || demos.some((d) => d.id === want) ? want : demos[0].id, wantProg);
       requestAnimationFrame(frame);
     })
     .catch((err) => {

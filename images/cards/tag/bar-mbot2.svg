@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400"><rect width="400" height="400" fill="#fff"/><g transform="translate(65.0,118.6) scale(1.023)">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="264.0000000000001" height="159.20666"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-159)" style="clip-path: url(#clip)">
+		<g transform=" matrix(1,0,0,1,-0,19.20666)">
+			<g transform="">
+				<rect x="0" y="0" width="264.0000000000001" height="140" style="stroke: none; stroke-linecap: butt; stroke-width: 0.0001; fill: none; fill-rule: evenodd;"/>
+				<rect x="24.0" y="0" width="4.800000000000001" height="140" style="stroke: none; stroke-linecap: butt; stroke-width: 0; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+				<rect x="31.2" y="0" width="2.400000000000002" height="140" style="stroke: none; stroke-linecap: butt; stroke-width: 0; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+				<rect x="38.4" y="0" width="2.3999999999999986" height="140" style="stroke: none; stroke-linecap: butt; stroke-width: 0; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+				<rect x="50.4" y="0" width="2.3999999999999986" height="140" style="stroke: none; stroke-linecap: butt; stroke-width: 0; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+				<rect x="55.199999999999996" y="0" width="7.199999999999996" height="140" style="stroke: none; stroke-linecap: butt; stroke-width: 0; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+				<rect x="64.8" y="0" width="4.799999999999997" height="140" style="stroke: none; stroke-linecap: butt; stroke-width: 0; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+				<rect x="76.8" y="0" width="2.4000000000000057" height="140" style="stroke: none; stroke-linecap: butt; stroke-width: 0; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+				<rect x="86.4" y="0" width="2.4000000000000057" height="140" style="stroke: none; stroke-linecap: butt; stroke-width: 0; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+				<rect x="91.20000000000002" y="0" width="4.799999999999997" height="140" style="stroke: none; stroke-linecap: butt; stroke-width: 0; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+				<rect x="103.20000000000002" y="0" width="2.4000000000000057" height="140" style="stroke: none; stroke-linecap: butt; stroke-width: 0; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+				<rect x="112.80000000000003" y="0" width="7.200000000000003" height="140" style="stroke: none; stroke-linecap: butt; stroke-width: 0; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+				<rect x="122.40000000000003" y="0" width="4.799999999999997" height="140" style="stroke: none; stroke-linecap: butt; stroke-width: 0; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+				<rect x="129.60000000000002" y="0" width="4.800000000000011" height="140" style="stroke: none; stroke-linecap: butt; stroke-width: 0; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+				<rect x="136.80000000000004" y="0" width="7.199999999999989" height="140" style="stroke: none; stroke-linecap: butt; stroke-width: 0; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+				<rect x="151.20000000000002" y="0" width="2.4000000000000057" height="140" style="stroke: none; stroke-linecap: butt; stroke-width: 0; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+				<rect x="156.00000000000003" y="0" width="4.800000000000011" height="140" style="stroke: none; stroke-linecap: butt; stroke-width: 0; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+				<rect x="165.60000000000005" y="0" width="7.199999999999989" height="140" style="stroke: none; stroke-linecap: butt; stroke-width: 0; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+				<rect x="177.60000000000005" y="0" width="2.4000000000000057" height="140" style="stroke: none; stroke-linecap: butt; stroke-width: 0; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+				<rect x="182.40000000000006" y="0" width="2.4000000000000057" height="140" style="stroke: none; stroke-linecap: butt; stroke-width: 0; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+				<rect x="192.00000000000006" y="0" width="4.800000000000011" height="140" style="stroke: none; stroke-linecap: butt; stroke-width: 0; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+				<rect x="204.00000000000006" y="0" width="2.4000000000000057" height="140" style="stroke: none; stroke-linecap: butt; stroke-width: 0; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+				<rect x="208.80000000000007" y="0" width="4.800000000000011" height="140" style="stroke: none; stroke-linecap: butt; stroke-width: 0; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+				<rect x="220.80000000000007" y="0" width="7.199999999999989" height="140" style="stroke: none; stroke-linecap: butt; stroke-width: 0; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+				<rect x="230.40000000000006" y="0" width="2.4000000000000057" height="140" style="stroke: none; stroke-linecap: butt; stroke-width: 0; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+				<rect x="235.20000000000007" y="0" width="4.800000000000011" height="140" style="stroke: none; stroke-linecap: butt; stroke-width: 0; fill: rgb(0%,0%,0%); fill-rule: evenodd;"/>
+				<text x="99.00000000000006" y="-14.80666" style="font-family: Courier; font-size: 22px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,-29) scale(1,-1)">MBOT2</text>
+			</g>
+		</g>
+	</g>
+</g></svg>

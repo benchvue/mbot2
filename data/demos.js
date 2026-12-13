@@ -859,122 +859,6 @@ window.MBOT_DATA = {
    ]
   },
   {
-   "session": 7,
-   "id": "guard",
-   "title": "AI Color Guard",
-   "world": "guard",
-   "camera": true,
-   "level": 3,
-   "summary": "Meet AI Camera 2.0! Teach it the red ball as color 1. The guard robot turns until it spots the ball.",
-   "concepts": [
-    "AI Camera 2.0",
-    "Learning a color",
-    "Searching"
-   ],
-   "challenge": "Teach a second color. Make the LEDs match the color the camera sees.",
-   "scripts": [
-    [
-     {
-      "op": "when_start",
-      "cat": "events",
-      "text": "when button [A] pressed",
-      "args": {
-       "button": "a"
-      }
-     },
-     {
-      "op": "forever",
-      "cat": "control",
-      "text": "forever",
-      "args": {},
-      "body": [
-       {
-        "op": "if",
-        "cat": "control",
-        "text": "if %c then",
-        "args": {},
-        "cond": {
-         "op": "cmp",
-         "cat": "operators",
-         "text": "{cam_color|Number of [color 1] color blocks} > (0)",
-         "args": {
-          "a": {
-           "k": "blob_count"
-          },
-          "cmp": ">",
-          "b": 0
-         }
-        },
-        "body": [
-         {
-          "op": "led",
-          "cat": "cp_led",
-          "text": "LED [all] displays (#7ed321)",
-          "args": {
-           "color": "green",
-           "hex": "#7ed321"
-          }
-         },
-         {
-          "op": "display",
-          "cat": "cp_display",
-          "text": "show label [1] (I see it!) at [center of screen] by [middle] pixel",
-          "args": {
-           "text": "I see it!"
-          }
-         },
-         {
-          "op": "sound",
-          "cat": "cp_audio",
-          "text": "play [beeps]",
-          "args": {
-           "name": "beeps"
-          }
-         },
-         {
-          "op": "wait",
-          "cat": "control",
-          "text": "wait (1) seconds",
-          "args": {
-           "sec": 1
-          }
-         }
-        ],
-        "else": [
-         {
-          "op": "led",
-          "cat": "cp_led",
-          "text": "LED [all] displays (#d0021b)",
-          "args": {
-           "color": "red",
-           "hex": "#d0021b"
-          }
-         },
-         {
-          "op": "display",
-          "cat": "cp_display",
-          "text": "show label [1] (Searching...) at [center of screen] by [middle] pixel",
-          "args": {
-           "text": "Searching..."
-          }
-         },
-         {
-          "op": "turn",
-          "cat": "chassis",
-          "text": "turns [left] (20) ° until done",
-          "args": {
-           "deg": -20,
-           "rpm": 40
-          }
-         }
-        ]
-       }
-      ]
-     }
-    ]
-   ]
-  },
-  {
    "session": 8,
    "id": "ball",
    "title": "Ball Chaser",
@@ -2053,11 +1937,11 @@ window.MBOT_DATA = {
   },
   {
    "n": 7,
-   "short": "Color Guard",
+   "short": "AI Cards",
    "date": "2026-12-13",
-   "title": "AI Color Guard",
-   "desc": "AI Camera 2.0: learn and find a color",
-   "demo": "guard"
+   "title": "AI Camera Cards",
+   "desc": "AI Camera 2.0 on a tripod: recognize objects, gestures and postures",
+   "demo": "cards"
   },
   {
    "n": 8,
@@ -2399,7 +2283,7 @@ window.MBOT_DATA = {
   {
    "id": "aicolor",
    "label": "AI: find a color",
-   "s": 7,
+   "s": 8,
    "color": "#2f9b5c"
   },
   {
@@ -2539,5 +2423,377 @@ window.MBOT_DATA = {
     "then drive forward to push"
    ]
   }
- ]
+ ],
+ "cards": {
+  "objects": [
+   [
+    "cat",
+    "Animal",
+    "Cat03.jpg"
+   ],
+   [
+    "dog",
+    "Animal",
+    "YellowLabradorLooking_new.jpg"
+   ],
+   [
+    "horse",
+    "Animal",
+    "Nokota_Horses.jpg"
+   ],
+   [
+    "bird",
+    "Animal",
+    "Eopsaltria_australis_-_Mogo_Campground.jpg"
+   ],
+   [
+    "elephant",
+    "Animal",
+    "African_Bush_Elephant.jpg"
+   ],
+   [
+    "giraffe",
+    "Animal",
+    "Giraffe_Mikumi_National_Park.jpg"
+   ],
+   [
+    "zebra",
+    "Animal",
+    "Plains_Zebra_Equus_quagga.jpg"
+   ],
+   [
+    "teddy bear",
+    "Thing",
+    "Teddy_Bear_(15571350437).jpg"
+   ],
+   [
+    "car",
+    "Vehicle",
+    "2021_Kia_K5_white_side.jpg"
+   ],
+   [
+    "bus",
+    "Vehicle",
+    "IC_Bus_CE_sideview.jpg"
+   ],
+   [
+    "bicycle",
+    "Vehicle",
+    "Left_side_of_Flying_Pigeon.jpg"
+   ],
+   [
+    "airplane",
+    "Vehicle",
+    "Jetstar_Airbus_A320_in_flight_(6768081249).jpg"
+   ],
+   [
+    "train",
+    "Vehicle",
+    "Bullet_train_in_York,_side_view.jpg"
+   ],
+   [
+    "banana",
+    "Food",
+    "Banana-Single.jpg"
+   ],
+   [
+    "apple",
+    "Food",
+    "Red_Apple.jpg"
+   ],
+   [
+    "orange",
+    "Food",
+    "Orange-Fruit-Pieces.jpg"
+   ],
+   [
+    "broccoli",
+    "Food",
+    "Broccoli_and_cross_section_edit.jpg"
+   ],
+   [
+    "carrot",
+    "Food",
+    "Vegetable-Carrot-Bundle-wStalks.jpg"
+   ],
+   [
+    "pizza",
+    "Food",
+    "Eq_it-na_pizza-margherita_sep2005_sml.jpg"
+   ],
+   [
+    "donut",
+    "Food",
+    "Glazed-Donut.jpg"
+   ],
+   [
+    "chair",
+    "Thing",
+    "White_Monobloc_chair.jpg"
+   ],
+   [
+    "cup",
+    "Thing",
+    "White_cup_filled_with_coffee.jpg"
+   ],
+   [
+    "clock",
+    "Thing",
+    "Wall_clock.jpg"
+   ],
+   [
+    "umbrella",
+    "Thing",
+    "Umbrella.jpg"
+   ]
+  ],
+  "gesture": [
+   [
+    "One",
+    "one"
+   ],
+   [
+    "Two",
+    "two"
+   ],
+   [
+    "Three",
+    "three"
+   ],
+   [
+    "Four",
+    "four"
+   ],
+   [
+    "Five",
+    "five"
+   ],
+   [
+    "Six",
+    "six"
+   ],
+   [
+    "OK",
+    "ok"
+   ],
+   [
+    "Thumb up",
+    "thumb-up"
+   ],
+   [
+    "Fist",
+    "fist"
+   ],
+   [
+    "Gun",
+    "gun"
+   ],
+   [
+    "ILY",
+    "ily"
+   ],
+   [
+    "Hand heart",
+    "hand-heart"
+   ]
+  ],
+  "posture": [
+   [
+    "Stand upright",
+    "stand-upright"
+   ],
+   [
+    "Raise left arm",
+    "raise-left-arm"
+   ],
+   [
+    "Raise right arm",
+    "raise-right-arm"
+   ],
+   [
+    "Raise both arms",
+    "raise-both-arms"
+   ],
+   [
+    "T pose",
+    "t-pose"
+   ],
+   [
+    "Starfish pose",
+    "starfish-pose"
+   ],
+   [
+    "Hand heart",
+    "hand-heart"
+   ],
+   [
+    "Turn left",
+    "turn-left"
+   ],
+   [
+    "Turn right",
+    "turn-right"
+   ],
+   [
+    "Sit down",
+    "sit-down"
+   ],
+   [
+    "Lie down",
+    "lie-down"
+   ],
+   [
+    "Lie sideways",
+    "lie-sideways"
+   ]
+  ],
+  "ocr": [
+   [
+    "GO",
+    "go"
+   ],
+   [
+    "STOP",
+    "stop"
+   ],
+   [
+    "LEFT",
+    "left"
+   ],
+   [
+    "RIGHT",
+    "right"
+   ],
+   [
+    "HELLO",
+    "hello"
+   ],
+   [
+    "ROBOT",
+    "robot"
+   ],
+   [
+    "CAT",
+    "cat"
+   ],
+   [
+    "SUN",
+    "sun"
+   ],
+   [
+    "STAR",
+    "star"
+   ],
+   [
+    "BOOK",
+    "book"
+   ]
+  ],
+  "tag": [
+   [
+    "AprilTag 1",
+    "apriltag-1",
+    "AprilTag"
+   ],
+   [
+    "AprilTag 2",
+    "apriltag-2",
+    "AprilTag"
+   ],
+   [
+    "AprilTag 3",
+    "apriltag-3",
+    "AprilTag"
+   ],
+   [
+    "AprilTag 4",
+    "apriltag-4",
+    "AprilTag"
+   ],
+   [
+    "AprilTag 5",
+    "apriltag-5",
+    "AprilTag"
+   ],
+   [
+    "AprilTag 6",
+    "apriltag-6",
+    "AprilTag"
+   ],
+   [
+    "QR: GO",
+    "qr-go",
+    "QR code"
+   ],
+   [
+    "QR: STOP",
+    "qr-stop",
+    "QR code"
+   ],
+   [
+    "QR: HELLO mBot2",
+    "qr-hello",
+    "QR code"
+   ],
+   [
+    "Barcode: MBOT2",
+    "bar-mbot2",
+    "Barcode (Code 128)"
+   ],
+   [
+    "Barcode: 4006381333931",
+    "bar-ean-1",
+    "Barcode (EAN-13)"
+   ],
+   [
+    "Barcode: 5901234123457",
+    "bar-ean-2",
+    "Barcode (EAN-13)"
+   ]
+  ],
+  "face": [
+   [
+    "Neutral",
+    8076183,
+    "MART PRODUCTION",
+    "https://www.pexels.com/photo/a-woman-in-gray-long-sleeves-wearing-a-headband-8076183/"
+   ],
+   [
+    "Happy",
+    7562179,
+    "VAZHNIK",
+    "https://www.pexels.com/photo/portrait-of-a-man-smiling-7562179/"
+   ],
+   [
+    "Sad",
+    8424626,
+    "Cristian Muduc",
+    "https://www.pexels.com/photo/grayscale-photo-of-man-looking-problematic-8424626/"
+   ],
+   [
+    "Angry",
+    8727450,
+    "Tima Miroshnichenko",
+    "https://www.pexels.com/photo/woman-in-yellow-crew-neck-shirt-8727450/"
+   ],
+   [
+    "Surprised",
+    3762805,
+    "Andrea Piacquadio",
+    "https://www.pexels.com/photo/photo-of-woman-wearing-eyeglasses-3762805/"
+   ],
+   [
+    "Scared",
+    4584046,
+    "Ketut Subiyanto",
+    "https://www.pexels.com/photo/close-up-portrait-of-terrified-woman-covering-mouth-with-hand-4584046/"
+   ],
+   [
+    "Disgusted",
+    3958836,
+    "Polina Zimmerman",
+    "https://www.pexels.com/photo/woman-disgusted-face-expression-3958836/"
+   ]
+  ]
+ }
 };

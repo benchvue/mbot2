@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Camera Object Cards</title>
+<style>
+  :root {
+    --ink: #1f2a37; --ink-2: #5b6776; --line: #e2e7ee; --soft: #f6f8fb; --blue: #1f6fd1;
+    --animal: #16a34a; --vehicle: #2563eb; --food: #ea580c; --thing: #7c3aed;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+
+  /* ---------- screen toolbar ---------- */
+  .bar { position: sticky; top: 0; z-index: 10; background: #fff; border-bottom: 1px solid var(--line); padding: 12px 16px; }
+  .bar h1 { margin: 0 0 2px; font-size: 20px; }
+  .bar p { margin: 0 0 10px; color: var(--ink-2); font-size: 14px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; font-size: 14px; }
+  .group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .group > b { font-size: 13px; color: var(--ink-2); margin-right: 2px; }
+  .chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border: 1.5px solid var(--line); border-radius: 999px;
+    background: #fff; cursor: pointer; user-select: none; font-weight: 600; }
+  .chip input { margin: 0; }
+  .chip:has(input:checked) { border-color: var(--blue); background: #eff6ff; }
+  .btn { padding: 8px 16px; border-radius: 10px; border: 0; background: var(--blue); color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .tips { margin: 14px 16px 0; padding: 12px 16px; border: 1px solid #fde68a; background: #fffbeb; border-radius: 12px; font-size: 14px; line-height: 1.6; }
+  .tips b { color: #92400e; }
+  .tips ul { margin: 4px 0 0; padding-left: 20px; }
+
+  /* ---------- cards ---------- */
+  .sheet { display: grid; gap: 14px; padding: 16px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .card { position: relative; border: 2px solid var(--ink); border-radius: 14px; overflow: hidden; background: #fff;
+    display: flex; flex-direction: column; break-inside: avoid; page-break-inside: avoid; }
+  .card .num { position: absolute; top: 8px; left: 10px; font-size: 12px; font-weight: 800; color: var(--ink-2);
+    background: rgba(255,255,255,.9); border-radius: 6px; padding: 1px 6px; }
+  .photo { position: relative; flex: 1; min-height: 220px; display: grid; place-items: center; background: #fff; cursor: pointer; }
+  .photo img { width: 100%; height: 100%; object-fit: contain; padding: 10px; position: absolute; inset: 0; }
+  .photo .empty { display: none; text-align: center; color: var(--ink-2); font-size: 13px; padding: 16px; line-height: 1.5; }
+  .photo.failed img { display: none; }
+  .photo.failed .empty { display: block; }
+  .photo.drag { outline: 3px dashed var(--blue); outline-offset: -8px; }
+  .photo .swap { position: absolute; right: 8px; top: 8px; font-size: 11px; font-weight: 700; color: var(--ink-2);
+    background: rgba(255,255,255,.92); border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; opacity: 0; transition: opacity .15s; }
+  .photo:hover .swap { opacity: 1; }
+  .label { border-top: 2px solid var(--ink); padding: 8px 12px 10px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .label .word { font-size: 30px; font-weight: 800; letter-spacing: -0.01em; }
+  .label .cat { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
+  .c-animal .cat { color: var(--animal); } .c-vehicle .cat { color: var(--vehicle); }
+  .c-food .cat { color: var(--food); } .c-thing .cat { color: var(--thing); }
+  body.hide-words .label .word { visibility: hidden; }
+  body.hide-words .label { justify-content: flex-end; }
+
+  /* ---------- worksheet & credits ---------- */
+  .extra { padding: 8px 16px 24px; break-before: page; page-break-before: always; }
+  .extra h2 { font-size: 22px; margin: 10px 0 4px; }
+  .extra p { margin: 0 0 12px; color: var(--ink-2); font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { border: 1px solid #c9d1db; padding: 7px 8px; text-align: left; }
+  th { background: var(--soft); }
+  td.blank { height: 30px; }
+  .credits { font-size: 11px; color: var(--ink-2); columns: 2; column-gap: 24px; }
+  .credits div { break-inside: avoid; margin-bottom: 3px; word-break: break-all; }
+  .credits a { color: var(--ink-2); }
+  body:not(.with-sheet) #worksheet { display: none; }
+
+  .tips summary { cursor: pointer; }
+  .card[hidden] { display: none !important; }
+
+  /* ---------- screen: one card at a time ---------- */
+  @media screen {
+    body { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow-y: auto; }
+    .bar { position: static; }
+    .bar, .tips, .viewer-nav { flex: none; }
+    .sheet { display: flex; flex: 1 0 300px; min-height: 300px; padding: 14px 16px 6px; justify-content: center; }
+    .card { display: none; width: min(100%, 1000px); height: 100%; }
+    .card.current { display: flex; }
+    .card .photo { min-height: 0; }
+    .card .label { padding: 10px 18px 12px; }
+    .card .label .word { font-size: clamp(32px, 6vh, 64px); }
+    .card .num { font-size: 14px; }
+    .viewer-nav { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 8px 16px 16px; }
+    .nav-btn { min-width: 140px; padding: 12px 18px; border-radius: 12px; border: 2px solid var(--blue); background: var(--blue);
+      color: #fff; font-size: 17px; font-weight: 800; cursor: pointer; }
+    .nav-btn:disabled { opacity: .35; cursor: default; }
+    .nav-btn.ghost { min-width: 0; background: #fff; color: var(--blue); font-size: 14px; padding: 10px 14px; }
+    .counter { min-width: 80px; text-align: center; font-size: 18px; font-weight: 800; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+    body.fs .bar, body.fs .tips { display: none; }
+    body.fs .extra { display: none; }
+    .extra { display: none; }
+  }
+  @media (max-width: 600px) {
+    .nav-btn { min-width: 0; flex: 1; font-size: 15px; padding: 12px 8px; }
+    .nav-btn.ghost { display: none; }
+    .controls { gap: 6px 10px; }
+  }
+
+  /* ---------- print ---------- */
+  @page { size: letter; margin: 0.4in; }
+  @media print {
+    .bar, .tips, .photo .swap, .viewer-nav { display: none !important; }
+    .sheet { padding: 0; gap: 0.2in; }
+    body.size-2 .sheet { grid-template-columns: 1fr; }
+    body.size-2 .card { height: 4.85in; }
+    body.size-4 .sheet { grid-template-columns: 1fr 1fr; }
+    body.size-4 .card { height: 4.85in; }
+    body.size-1 .sheet { grid-template-columns: 1fr; }
+    body.size-1 .card { height: 9.9in; break-after: page; page-break-after: always; }
+    body.size-1 .label .word { font-size: 56px; }
+    .card { border-width: 1.5pt; }
+    .extra { padding: 0; }
+    a { text-decoration: none; }
+  }
+</style>
+</head>
+<body class="size-4">
+
+<header class="bar">
+  <h1>AI Camera 2.0 Object Cards</h1>
+  <p>Show one card at a time to AI Camera 2.0, or print them. Use ← → keys or swipe to move.</p>
+  <div class="controls">
+    <div class="group"><b>Show</b>
+      <label class="chip"><input type="checkbox" data-cat="animal" checked> Animals</label>
+      <label class="chip"><input type="checkbox" data-cat="vehicle" checked> Vehicles</label>
+      <label class="chip"><input type="checkbox" data-cat="food" checked> Food</label>
+      <label class="chip"><input type="checkbox" data-cat="thing" checked> Things</label>
+    </div>
+    <div class="group"><b>Print: cards per page</b>
+      <label class="chip"><input type="radio" name="size" value="1"> 1</label>
+      <label class="chip"><input type="radio" name="size" value="2"> 2</label>
+      <label class="chip"><input type="radio" name="size" value="4" checked> 4</label>
+    </div>
+    <div class="group"><b>Options</b>
+      <label class="chip"><input type="checkbox" id="hideWords"> Hide words (guessing game)</label>
+      <label class="chip"><input type="checkbox" id="withSheet" checked> Add worksheet</label>
+    </div>
+    <button class="btn" onclick="window.print()">Print</button>
+  </div>
+</header>
+
+<details class="tips">
+  <summary><b>Tips for the camera to recognize a card</b></summary>
+  <ul>
+    <li>Print in color on <b>matte</b> paper. Shiny paper reflects light and the AI can't see the photo.</li>
+    <li>Hold the card still for 1–2 seconds and let it fill about <b>half</b> of the camera view.</li>
+    <li>Use a plain background and good light. Hold the card by its edge so your hand doesn't cover the photo.</li>
+    <li>The camera knows 80 object types. These cards use names from the standard list, but the camera may show a slightly different name. Write down what it shows!</li>
+    <li>A photo didn't load? Click it to choose your own picture (or drag one onto it).</li>
+    <li>You can also hold the <b>screen</b> (laptop or tablet) in front of the camera. Turn the brightness up and avoid glare.</li>
+  </ul>
+</details>
+
+<main class="sheet" id="sheet"></main>
+<nav class="viewer-nav" aria-label="Card navigation">
+  <button class="nav-btn" id="prevBtn" aria-label="Previous card">&larr; Previous</button>
+  <span class="counter" id="counter">1 / 24</span>
+  <button class="nav-btn" id="nextBtn" aria-label="Next card">Next &rarr;</button>
+  <button class="nav-btn ghost" id="fsBtn" title="Full screen (F)">Full screen</button>
+</nav>
+
+<section class="extra" id="worksheet">
+  <h2>AI Detective Worksheet</h2>
+  <p>Name: ______________________ &nbsp;&nbsp; Show each card to AI Camera 2.0. Write what it says.</p>
+  <table>
+    <thead><tr><th style="width:8%">#</th><th style="width:24%">Card</th><th style="width:34%">What the AI said</th><th style="width:12%">Correct?</th><th>Notes (distance, light…)</th></tr></thead>
+    <tbody id="sheetRows"></tbody>
+  </table>
+  <p style="margin-top:14px"><b>Think:</b> Which cards did the AI miss? Why do you think it missed them?</p>
+</section>
+
+<section class="extra">
+  <h2 style="font-size:16px">Photo credits</h2>
+  <p>Photos from Wikimedia Commons. Each photo's author and license are on its file page.</p>
+  <div class="credits" id="credits"></div>
+</section>
+
+<script>
+  // Object names follow the standard 80-object (COCO) list used by many AI cameras.
+  const CARDS = [
+    ['cat', 'animal', 'Cat03.jpg'],
+    ['dog', 'animal', 'YellowLabradorLooking_new.jpg'],
+    ['horse', 'animal', 'Nokota_Horses.jpg'],
+    ['bird', 'animal', 'Eopsaltria_australis_-_Mogo_Campground.jpg'],
+    ['elephant', 'animal', 'African_Bush_Elephant.jpg'],
+    ['giraffe', 'animal', 'Giraffe_Mikumi_National_Park.jpg'],
+    ['zebra', 'animal', 'Plains_Zebra_Equus_quagga.jpg'],
+    ['teddy bear', 'thing', 'Teddy_Bear_(15571350437).jpg'],
+    ['car', 'vehicle', '2021_Kia_K5_white_side.jpg'],
+    ['bus', 'vehicle', 'IC_Bus_CE_sideview.jpg'],
+    ['bicycle', 'vehicle', 'Left_side_of_Flying_Pigeon.jpg'],
+    ['airplane', 'vehicle', 'Jetstar_Airbus_A320_in_flight_(6768081249).jpg'],
+    ['train', 'vehicle', 'Bullet_train_in_York,_side_view.jpg'],
+    ['banana', 'food', 'Banana-Single.jpg'],
+    ['apple', 'food', 'Red_Apple.jpg'],
+    ['orange', 'food', 'Orange-Fruit-Pieces.jpg'],
+    ['broccoli', 'food', 'Broccoli_and_cross_section_edit.jpg'],
+    ['carrot', 'food', 'Vegetable-Carrot-Bundle-wStalks.jpg'],
+    ['pizza', 'food', 'Eq_it-na_pizza-margherita_sep2005_sml.jpg'],
+    ['donut', 'food', 'Glazed-Donut.jpg'],
+    ['chair', 'thing', 'White_Monobloc_chair.jpg'],
+    ['cup', 'thing', 'White_cup_filled_with_coffee.jpg'],
+    ['clock', 'thing', 'Wall_clock.jpg'],
+    ['umbrella', 'thing', 'Umbrella.jpg'],
+  ];
+  const CAT_NAME = { animal: 'Animal', vehicle: 'Vehicle', food: 'Food', thing: 'Thing' };
+  const enc = (f) => encodeURIComponent(f).replace(/%2C/g, ',').replace(/%28/g, '(').replace(/%29/g, ')');
+  const imgURL = (f) => `https://commons.wikimedia.org/wiki/Special:FilePath/${enc(f)}?width=900`;
+  const pageURL = (f) => `https://commons.wikimedia.org/wiki/File:${enc(f)}`;
+  const searchURL = (w) => `https://commons.wikimedia.org/w/index.php?search=${encodeURIComponent(w)}&title=Special:MediaSearch&type=image`;
+
+  const sheet = document.getElementById('sheet');
+  const picker = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*', hidden: true });
+  document.body.appendChild(picker);
+  let target = null;
+
+  function useFile(photo, file) {
+    if (!file || !file.type.startsWith('image/')) return;
+    const img = photo.querySelector('img');
+    img.src = URL.createObjectURL(file);
+    photo.classList.remove('failed');
+  }
+  picker.onchange = () => { if (target) useFile(target, picker.files[0]); picker.value = ''; };
+
+  CARDS.forEach(([word, cat, file], i) => {
+    const card = document.createElement('article');
+    card.className = `card c-${cat}`;
+    card.dataset.cat = cat;
+    card.innerHTML = `
+      <span class="num">${i + 1}</span>
+      <div class="photo" title="Click to use your own picture">
+        <img alt="${word}" referrerpolicy="no-referrer">
+        <div class="empty">Photo didn't load.<br><b>Click here</b> to choose a picture,<br>or
+          <a href="${searchURL(word)}" target="_blank" rel="noopener">find one on Wikimedia Commons</a>.</div>
+        <span class="swap">Change photo</span>
+      </div>
+      <div class="label"><span class="word">${word}</span><span class="cat">${CAT_NAME[cat]}</span></div>`;
+    const photo = card.querySelector('.photo'), img = photo.querySelector('img');
+    img.onerror = () => photo.classList.add('failed');
+    img.src = imgURL(file);
+    photo.addEventListener('click', (e) => { if (e.target.closest('a')) return; target = photo; picker.click(); });
+    photo.addEventListener('dragover', (e) => { e.preventDefault(); photo.classList.add('drag'); });
+    photo.addEventListener('dragleave', () => photo.classList.remove('drag'));
+    photo.addEventListener('drop', (e) => { e.preventDefault(); photo.classList.remove('drag'); useFile(photo, e.dataTransfer.files[0]); });
+    sheet.appendChild(card);
+  });
+
+  // worksheet rows + credits follow the visible cards
+  function refreshExtras() {
+    const shown = CARDS.map((c, i) => [c, i]).filter(([c]) => isOn(c[1]));
+    document.getElementById('sheetRows').innerHTML = shown.map(([c, i]) => {
+      const word = document.body.classList.contains('hide-words') ? '' : c[0];
+      return `<tr><td>${i + 1}</td><td>${word}</td><td class="blank"></td><td></td><td></td></tr>`;
+    }).join('');
+    document.getElementById('credits').innerHTML = shown.map(([c, i]) =>
+      `<div>${i + 1}. ${c[0]}: <a href="${pageURL(c[2])}" target="_blank" rel="noopener">${pageURL(c[2])}</a></div>`).join('');
+  }
+  const isOn = (cat) => document.querySelector(`input[data-cat="${cat}"]`).checked;
+
+  document.querySelectorAll('input[data-cat]').forEach((cb) => cb.addEventListener('change', () => {
+    document.querySelectorAll('.card').forEach((c) => { c.hidden = !isOn(c.dataset.cat); });
+    refreshExtras();
+    showCard(0);
+  }));
+  document.querySelectorAll('input[name=size]').forEach((r) => r.addEventListener('change', () => {
+    document.body.classList.remove('size-1', 'size-2', 'size-4');
+    document.body.classList.add('size-' + r.value);
+  }));
+  document.getElementById('hideWords').addEventListener('change', (e) => {
+    document.body.classList.toggle('hide-words', e.target.checked); refreshExtras();
+  });
+  /* ---------- one card at a time ---------- */
+  let current = 0;
+  const visibleCards = () => [...document.querySelectorAll('.card')].filter((c) => !c.hidden);
+  function showCard(i) {
+    const list = visibleCards();
+    document.querySelectorAll('.card.current').forEach((c) => c.classList.remove('current'));
+    if (!list.length) { document.getElementById('counter').textContent = '0 / 0'; return; }
+    current = Math.max(0, Math.min(list.length - 1, i));
+    list[current].classList.add('current');
+    document.getElementById('counter').textContent = `${current + 1} / ${list.length}`;
+    document.getElementById('prevBtn').disabled = current === 0;
+    document.getElementById('nextBtn').disabled = current === list.length - 1;
+  }
+  document.getElementById('prevBtn').onclick = () => showCard(current - 1);
+  document.getElementById('nextBtn').onclick = () => showCard(current + 1);
+  document.addEventListener('keydown', (e) => {
+    if (e.target.matches('input, select, textarea')) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); showCard(current + 1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); showCard(current - 1); }
+    if (e.key === 'Home') showCard(0);
+    if (e.key === 'End') showCard(visibleCards().length - 1);
+    if (e.key === 'f' || e.key === 'F') toggleFs();
+  });
+  // swipe on phones and tablets
+  let sx = null;
+  sheet.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
+  sheet.addEventListener('touchend', (e) => {
+    if (sx === null) return;
+    const dx = e.changedTouches[0].clientX - sx; sx = null;
+    if (Math.abs(dx) > 50) showCard(current + (dx < 0 ? 1 : -1));
+  });
+  // full screen: only the card and the buttons
+  function toggleFs() {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+    else document.body.classList.toggle('fs');
+  }
+  document.getElementById('fsBtn').onclick = toggleFs;
+  document.addEventListener('fullscreenchange', () => {
+    document.body.classList.toggle('fs', !!document.fullscreenElement);
+    document.getElementById('fsBtn').textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen';
+    fitCard();
+  });
+  function fitCard() { /* layout is pure CSS (flex); kept for the full-screen hook */ }
+
+  const ws = document.getElementById('withSheet');
+  const syncSheet = () => document.body.classList.toggle('with-sheet', ws.checked);
+  ws.addEventListener('change', syncSheet); syncSheet();
+  refreshExtras();
+  fitCard();
+  showCard(0);
+</script>
+</body>
+</html>
