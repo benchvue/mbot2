@@ -14,7 +14,7 @@ Left: mBlock-style block code that highlights the running block. Right: a 3D mBo
 | 4 | Wall Bounce | Ultrasonic distance, if / else |
 | 5 | Line Follower | Two programs: **1. See the line** (screen shows 11 / 10 / 01 / 00, slide the robot by hand) and **2. Follow the line** (variable `last` finds a lost line) |
 | 6 | Traffic Light Robot | Color sensor |
-| 7 | AI Color Guard | AI Camera 2.0: learn & find a color |
+| 7 | AI Camera Cards | AI Camera 2.0 on a tripod: objects (24), gestures (12), postures (12), emotions (7 Pexels photos) |
 | 8 | Ball Chaser | AI Camera 2.0: x-coordinate tracking |
 | 9 | AprilTag Explorer | AI Camera 2.0: tags & navigation |
 | 10 | Follow Me | AI Camera 2.0: posture + ultrasonic |
@@ -63,6 +63,8 @@ Note: in the encoder-motor block, EM2 is mirrored, so driving forward means EM2 
 index.html
 css/style.css
 data/demos.js          generated demo data
+images/cards/          Session 7 gesture + posture drawings (tools/make_cards.py)
+print/object-cards.html  printable object cards (Session 7)
 js/sim-core.js         worlds, sensors, robot motion (cm, north = -Z)
 js/interpreter.js      block runner (variables, My Blocks, parallel scripts)
 js/blocks.js           block drawing + yellow highlight
@@ -74,4 +76,10 @@ js/audio.js            sounds and notes
 js/app.js              UI, compass, sensor panel
 tools/demos.py         demo source
 tools/build_data.py    demos.py -> data/demos.js
+tools/make_cards.py    draws the Session 7 gesture + posture cards
 ```
+
+## Photo credits
+- Session 7 object photos: Wikimedia Commons (each card links to its file page and license).
+- Session 7 emotion photos: [Pexels](https://www.pexels.com/license/) (free to use). Photographers: MART PRODUCTION, VAZHNIK,
+  Cristian Muduc, Tima Miroshnichenko, Andrea Piacquadio, Ketut Subiyanto, Polina Zimmerman. Each card links to its photo page.

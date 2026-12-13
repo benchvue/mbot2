@@ -115,6 +115,33 @@
         </div>
       </div>
       <div class="project-panel" id="projectPanel"></div>
+      <div class="cards-panel" id="cardsPanel">
+        <div class="cv-tabs" role="tablist" aria-label="Card sets">
+          <button class="cv-tab" data-set="objects" role="tab">Objects <small>24</small></button>
+          <button class="cv-tab" data-set="gesture" role="tab">Gesture <small>12</small></button>
+          <button class="cv-tab" data-set="posture" role="tab">Posture <small>12</small></button>
+          <button class="cv-tab" data-set="face" role="tab">Face <small>7</small></button>
+        </div>
+        <div class="cv-tools">
+          <span class="cv-tip" id="cvTip"></span>
+          <a class="tbtn cv-print" id="cvPrint" href="print/object-cards.html" target="_blank" rel="noopener">Print object cards</a>
+          <label class="cv-opt"><input type="checkbox" id="cvHide"> Hide words</label>
+          <button class="tbtn" id="cvFs">Full screen</button>
+        </div>
+        <div class="cv-stage" id="cvStage">
+          <figure class="cv-card" id="cvCard">
+            <span class="cv-num" id="cvNum"></span>
+            <div class="cv-photo"><img id="cvImg" alt=""><div class="cv-fail" id="cvFail">Photo didn't load. Check the internet connection.</div></div>
+            <figcaption><span class="cv-word" id="cvWord"></span><span class="cv-side"><span class="cv-kind" id="cvKind"></span><a class="cv-credit" id="cvCredit" target="_blank" rel="noopener"></a></span></figcaption>
+          </figure>
+        </div>
+        <div class="cv-nav">
+          <button class="tbtn" id="cvPrev">&larr; Previous</button>
+          <span class="cv-count" id="cvCount"></span>
+          <button class="tbtn play" id="cvNext">Next &rarr;</button>
+        </div>
+        <div class="cv-thumbs" id="cvThumbs" aria-label="All cards"></div>
+      </div>
     </section>
 
     <div class="splitter" id="splitter" role="separator" aria-orientation="vertical" aria-label="Resize code and 3D view" tabindex="0" title="Drag to resize · double-click to reset"></div>
